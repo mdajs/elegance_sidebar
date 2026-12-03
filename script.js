@@ -41,6 +41,10 @@ const CONFIG = {
   PROXY_URL:          'https://api.allorigins.win/raw?url=',
   useProxy:           false,
 
+  STARFRONT_URL:          'https://starfront-cqwe.vercel.app/',
+  STARFRONT_SUPABASE_URL: 'https://mfdbxezgnvmrlfxcnmkl.supabase.co',
+  STARFRONT_SUPABASE_KEY: 'sb_publishable_Puoy7dbyxdr5wJmegLfHUA_K-SQSfDL',
+
   TTL: {
     CLUB:      60 * 1000,          //  1 min
     MEMBERS:   20 * 1000,          // 20 sec (real-time fast refresh for members & joiners)
@@ -50,6 +54,7 @@ const CONFIG = {
     PUZZLE:   24 * 60 * 60 * 1000, // 24 h
     ARCHIVES:  2 * 60 * 60 * 1000, //  2 h  (game archives for current month)
     MONTHLY:   6 * 60 * 60 * 1000, //  6 h  (computed POTM+GOTM result)
+    STARFRONT: 5 * 60 * 1000,      //  5 min (live Starfront war snapshot)
   },
 
   MAX_JOINERS:       5,
@@ -648,6 +653,610 @@ function initDiscordWidget() {
       console.warn('[Elegance] Could not copy Discord invite link:', err);
     }
   });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  STARFRONT — CELESTIAL TERRITORY WAR WIDGET
+// ═══════════════════════════════════════════════════════════════════
+const STARFRONT_FACTION_ORDER = ['aether', 'crimson', 'obsidian'];
+
+const STARFRONT_FACTIONS = {
+  aether: {
+    id: 'aether',
+    name: 'Aether Protocol',
+    shortName: 'Aether',
+    kanji: '蒼',
+    color: '#00F0FF',
+    glow: 'rgba(0, 240, 255, 0.45)',
+    tint: 'rgba(0, 240, 255, 0.14)',
+    border: 'rgba(0, 240, 255, 0.38)',
+  },
+  crimson: {
+    id: 'crimson',
+    name: 'Crimson Eclipse',
+    shortName: 'Crimson',
+    kanji: '紅',
+    color: '#FF2E63',
+    glow: 'rgba(255, 46, 99, 0.45)',
+    tint: 'rgba(255, 46, 99, 0.14)',
+    border: 'rgba(255, 46, 99, 0.38)',
+  },
+  obsidian: {
+    id: 'obsidian',
+    name: 'Obsidian Singularity',
+    shortName: 'Obsidian',
+    kanji: '紫',
+    color: '#B86BFF',
+    glow: 'rgba(184, 107, 255, 0.45)',
+    tint: 'rgba(184, 107, 255, 0.14)',
+    border: 'rgba(184, 107, 255, 0.38)',
+  },
+};
+
+function _polarXY(deg, radius) {
+  const rad = (deg * Math.PI) / 180;
+  return {
+    x: Math.round((60 + radius * Math.cos(rad)) * 10) / 10,
+    y: Math.round((60 + radius * Math.sin(rad)) * 10) / 10,
+  };
+}
+
+const STARFRONT_SECTORS_BASE = [
+  { id: 'S00', code: '夢-00', name: 'Yume Nexus Core', ring: 0, x: 60, y: 60, initialOwner: null, initialShield: 4, maxShield: 5, vp: 4, isCore: true },
+  { id: 'I0', code: 'IN-01', name: 'Aegis Relay',     ring: 1, ..._polarXY(-120, 24), initialOwner: 'aether',   initialShield: 3, maxShield: 4, vp: 2 },
+  { id: 'I1', code: 'IN-02', name: 'Valkyrie Array',  ring: 1, ..._polarXY(-60,  24), initialOwner: 'aether',   initialShield: 3, maxShield: 4, vp: 2 },
+  { id: 'I2', code: 'IN-03', name: 'Solaris Forge',   ring: 1, ..._polarXY(0,    24), initialOwner: 'crimson',  initialShield: 3, maxShield: 4, vp: 2 },
+  { id: 'I3', code: 'IN-04', name: 'Pyre Spire',      ring: 1, ..._polarXY(60,   24), initialOwner: 'crimson',  initialShield: 3, maxShield: 4, vp: 2 },
+  { id: 'I4', code: 'IN-05', name: 'Umbra Vault',     ring: 1, ..._polarXY(120,  24), initialOwner: 'obsidian', initialShield: 3, maxShield: 4, vp: 2 },
+  { id: 'I5', code: 'IN-06', name: 'Chronos Gate',    ring: 1, ..._polarXY(180,  24), initialOwner: 'obsidian', initialShield: 3, maxShield: 4, vp: 2 },
+  { id: 'O0', code: 'EX-01', name: 'Frost Beacon',    ring: 2, ..._polarXY(-135, 47), initialOwner: 'aether',   initialShield: 2, maxShield: 3, vp: 1 },
+  { id: 'O1', code: 'EX-02', name: 'Kestrel Station', ring: 2, ..._polarXY(-105, 47), initialOwner: 'aether',   initialShield: 3, maxShield: 3, vp: 1 },
+  { id: 'O2', code: 'EX-03', name: 'Azure Zenith',    ring: 2, ..._polarXY(-75,  47), initialOwner: 'aether',   initialShield: 3, maxShield: 3, vp: 1 },
+  { id: 'O3', code: 'EX-04', name: 'Drift Sector 9',  ring: 2, ..._polarXY(-45,  47), initialOwner: 'aether',   initialShield: 2, maxShield: 3, vp: 1 },
+  { id: 'O4', code: 'EX-05', name: 'Ember Outpost',   ring: 2, ..._polarXY(-15,  47), initialOwner: 'crimson',  initialShield: 2, maxShield: 3, vp: 1 },
+  { id: 'O5', code: 'EX-06', name: 'Nova Drydock',    ring: 2, ..._polarXY(15,   47), initialOwner: 'crimson',  initialShield: 3, maxShield: 3, vp: 1 },
+  { id: 'O6', code: 'EX-07', name: 'Scarlet Horizon', ring: 2, ..._polarXY(45,   47), initialOwner: 'crimson',  initialShield: 3, maxShield: 3, vp: 1 },
+  { id: 'O7', code: 'EX-08', name: 'Ashfall Trench',  ring: 2, ..._polarXY(75,   47), initialOwner: 'crimson',  initialShield: 2, maxShield: 3, vp: 1 },
+  { id: 'O8', code: 'EX-09', name: 'Nyx Observatory', ring: 2, ..._polarXY(105,  47), initialOwner: 'obsidian', initialShield: 2, maxShield: 3, vp: 1 },
+  { id: 'O9', code: 'EX-10', name: 'Singularity Rim', ring: 2, ..._polarXY(135,  47), initialOwner: 'obsidian', initialShield: 3, maxShield: 3, vp: 1 },
+  { id: 'O10', code: 'EX-11', name: 'Erebus Spire',   ring: 2, ..._polarXY(165,  47), initialOwner: 'obsidian', initialShield: 3, maxShield: 3, vp: 1 },
+  { id: 'O11', code: 'EX-12', name: 'Rift Threshold', ring: 2, ..._polarXY(195,  47), initialOwner: 'obsidian', initialShield: 2, maxShield: 3, vp: 1 },
+];
+
+const STARFRONT_LANES = [
+  ['S00', 'I0'], ['S00', 'I1'], ['S00', 'I2'], ['S00', 'I3'], ['S00', 'I4'], ['S00', 'I5'],
+  ['I0', 'I1'], ['I1', 'I2'], ['I2', 'I3'], ['I3', 'I4'], ['I4', 'I5'], ['I5', 'I0'],
+  ['I0', 'O0'], ['I0', 'O1'], ['I1', 'O2'], ['I1', 'O3'], ['I2', 'O4'], ['I2', 'O5'],
+  ['I3', 'O6'], ['I3', 'O7'], ['I4', 'O8'], ['I4', 'O9'], ['I5', 'O10'], ['I5', 'O11'],
+  ['O0', 'O1'], ['O1', 'O2'], ['O2', 'O3'], ['O3', 'O4'], ['O4', 'O5'], ['O5', 'O6'],
+  ['O6', 'O7'], ['O7', 'O8'], ['O8', 'O9'], ['O9', 'O10'], ['O10', 'O11'], ['O11', 'O0'],
+];
+
+const STARFRONT_ADJ = (() => {
+  const adj = {};
+  for (const s of STARFRONT_SECTORS_BASE) adj[s.id] = [];
+  for (const [a, b] of STARFRONT_LANES) {
+    adj[a].push(b);
+    adj[b].push(a);
+  }
+  return adj;
+})();
+
+function createInitialStarfrontSectors() {
+  const sectors = {};
+  for (const s of STARFRONT_SECTORS_BASE) {
+    sectors[s.id] = { ...s, owner: s.initialOwner, shield: s.initialShield, captures: 0 };
+  }
+  return sectors;
+}
+
+function assignStarfrontFactions(roster, overrides = {}) {
+  const tierWeight = { weekly: 3, monthly: 2, all_time: 1 };
+  const map = {};
+  const autoPool = [];
+
+  for (const p of roster) {
+    const u = String(p.username || '').toLowerCase();
+    if (!u) continue;
+    if (overrides[u] && STARFRONT_FACTIONS[overrides[u]]) {
+      map[u] = overrides[u];
+    } else {
+      autoPool.push(p);
+    }
+  }
+
+  autoPool.sort((a, b) => {
+    const td = (tierWeight[b.activityTier] || 0) - (tierWeight[a.activityTier] || 0);
+    if (td !== 0) return td;
+    const rd = (b.bestRating || 800) - (a.bestRating || 800);
+    if (rd !== 0) return rd;
+    return String(a.username).localeCompare(String(b.username));
+  });
+
+  autoPool.forEach((p, idx) => {
+    const band = Math.floor(idx / STARFRONT_FACTION_ORDER.length);
+    const pos = idx % STARFRONT_FACTION_ORDER.length;
+    const picked = band % 2 === 0 ? pos : STARFRONT_FACTION_ORDER.length - 1 - pos;
+    map[String(p.username).toLowerCase()] = STARFRONT_FACTION_ORDER[picked];
+  });
+
+  return map;
+}
+
+function pickStarfrontTarget(sectors, attackerFaction, defenderFaction, isOrbital = false) {
+  const ownedIds = Object.values(sectors).filter((s) => s.owner === attackerFaction).map((s) => s.id);
+  let candidates = [];
+  if (ownedIds.length === 0 || isOrbital) {
+    candidates = Object.values(sectors).filter((s) => s.owner !== attackerFaction);
+  } else {
+    const adjSet = new Set();
+    for (const id of ownedIds) {
+      for (const nb of STARFRONT_ADJ[id] || []) {
+        if (sectors[nb] && sectors[nb].owner !== attackerFaction) adjSet.add(nb);
+      }
+    }
+    candidates = Array.from(adjSet).map((id) => sectors[id]);
+    if (candidates.length === 0) {
+      candidates = Object.values(sectors).filter((s) => s.owner !== attackerFaction);
+    }
+  }
+  if (!candidates.length) return null;
+
+  candidates.sort((a, b) => {
+    const score = (s) => {
+      let pts = 0;
+      if (defenderFaction && s.owner === defenderFaction) pts += 45;
+      pts += s.isCore ? 35 : (s.ring === 1 ? 18 : 0);
+      pts += (s.maxShield - s.shield) * 8;
+      if (s.shield <= 2) pts += 15;
+      return pts;
+    };
+    const diff = score(b) - score(a);
+    return diff !== 0 ? diff : a.id.localeCompare(b.id);
+  });
+
+  return candidates[0];
+}
+
+function pickWeakestOwnedSector(sectors, faction) {
+  const owned = Object.values(sectors).filter((s) => s.owner === faction && s.shield < s.maxShield);
+  if (!owned.length) return null;
+  owned.sort((a, b) => a.shield - b.shield || a.ring - b.ring);
+  return owned[0];
+}
+
+function simulateStarfrontWar(payload, overrides = {}) {
+  const roster = (payload && payload.roster) || [];
+  const factionOf = assignStarfrontFactions(roster, overrides);
+  const winsByFaction = { aether: 0, crimson: 0, obsidian: 0 };
+  const membersByFaction = { aether: 0, crimson: 0, obsidian: 0 };
+
+  for (const p of roster) {
+    const f = factionOf[String(p.username || '').toLowerCase()];
+    if (f && membersByFaction[f] !== undefined) membersByFaction[f] += 1;
+  }
+
+  const timeline = [];
+  for (const g of (payload && payload.intraClubGames) || []) {
+    timeline.push({ kind: 'game', endTime: g.endTime, data: g });
+  }
+  for (const m of (payload && payload.matchPerformances) || []) {
+    timeline.push({ kind: 'orbital', endTime: m.endTime, data: m });
+  }
+  timeline.sort((a, b) => a.endTime - b.endTime);
+
+  const sectors = createInitialStarfrontSectors();
+  const events = [];
+
+  for (const item of timeline) {
+    if (item.kind === 'game') {
+      const g = item.data;
+      const wUser = String(g.white.username || '').toLowerCase();
+      const bUser = String(g.black.username || '').toLowerCase();
+      const wFac = factionOf[wUser];
+      const bFac = factionOf[bUser];
+      if (!wFac || !bFac) continue;
+
+      if (g.winnerSide === 'draw') {
+        events.push({
+          type: 'draw',
+          endTime: g.endTime,
+          winner: wUser,
+          loser: bUser,
+          summary: `${wUser} drew ${bUser} (${g.timeClass})`,
+        });
+        continue;
+      }
+
+      const whiteWon = g.winnerSide === 'white';
+      const winner = whiteWon ? wUser : bUser;
+      const loser = whiteWon ? bUser : wUser;
+      const wRating = whiteWon ? g.white.rating : g.black.rating;
+      const lRating = whiteWon ? g.black.rating : g.white.rating;
+      const atkFac = factionOf[winner];
+      const defFac = factionOf[loser];
+
+      if (atkFac === defFac) {
+        const rep = pickWeakestOwnedSector(sectors, atkFac);
+        if (rep) rep.shield = Math.min(rep.maxShield, rep.shield + 1);
+        events.push({
+          type: 'spar',
+          endTime: g.endTime,
+          winner,
+          loser,
+          summary: rep ? `${winner} sparred ${loser} · +1 Shield on ${rep.name}` : `${winner} sparred ${loser} · Fleet Drills`,
+        });
+        continue;
+      }
+
+      const baseDmg = (g.timeClass === 'rapid' || g.timeClass === 'daily') ? 2 : 1;
+      const isCrit = (lRating - wRating) >= 100;
+      const dmg = baseDmg + (isCrit ? 1 : 0);
+      const target = pickStarfrontTarget(sectors, atkFac, defFac, false);
+      let captured = false;
+
+      if (target) {
+        const nextShield = target.shield - dmg;
+        if (nextShield <= 0) {
+          target.owner = atkFac;
+          target.shield = Math.min(target.maxShield, 2);
+          target.captures += 1;
+          captured = true;
+        } else {
+          target.shield = nextShield;
+        }
+      }
+
+      winsByFaction[atkFac] = (winsByFaction[atkFac] || 0) + 1;
+      events.push({
+        type: captured ? 'capture' : 'clash',
+        endTime: g.endTime,
+        winner,
+        loser,
+        damage: dmg,
+        targetName: target ? target.name : null,
+        summary: target
+          ? (captured ? `${winner} captured ${target.name}!` : `${winner} hit ${target.name} (-${dmg} Shield)`)
+          : `${winner} defeated ${loser} (${g.timeClass})`,
+      });
+    } else if (item.kind === 'orbital') {
+      const m = item.data;
+      const u = String(m.username || '').toLowerCase();
+      const atkFac = factionOf[u];
+      if (!atkFac) continue;
+
+      const dmg = (m.wins || 0) * 2;
+      const target = pickStarfrontTarget(sectors, atkFac, null, true);
+      let captured = false;
+      if (target) {
+        if (target.shield - dmg <= 0) {
+          target.owner = atkFac;
+          target.shield = Math.min(target.maxShield, 2);
+          target.captures += 1;
+          captured = true;
+        } else {
+          target.shield -= dmg;
+        }
+      }
+      winsByFaction[atkFac] = (winsByFaction[atkFac] || 0) + (m.wins || 0);
+      events.push({
+        type: captured ? 'capture' : 'orbital',
+        endTime: m.endTime,
+        winner: u,
+        targetName: target ? target.name : null,
+        summary: target
+          ? (captured ? `Orbital Strike: ${u} captured ${target.name}!` : `Orbital Strike: ${u} hit ${target.name} (-${dmg})`)
+          : `Orbital Strike by ${u}`,
+      });
+    }
+  }
+
+  const standings = STARFRONT_FACTION_ORDER.map((id) => {
+    const owned = Object.values(sectors).filter((s) => s.owner === id);
+    const vp = owned.reduce((acc, s) => acc + s.vp, 0);
+    return {
+      ...STARFRONT_FACTIONS[id],
+      sectorsCount: owned.length,
+      vp,
+      wins: winsByFaction[id] || 0,
+      members: membersByFaction[id] || 0,
+    };
+  }).sort((a, b) => b.vp - a.vp || b.sectorsCount - a.sectorsCount || b.wins - a.wins);
+
+  return {
+    sectors,
+    standings,
+    events,
+    totalPilots: roster.length,
+    totalClashes: (payload && payload.intraClubGames ? payload.intraClubGames.length : 0),
+    syncedAt: (payload && payload.syncedAt) || null,
+  };
+}
+
+let _starfrontPinnedSectorId = null;
+
+function formatSectorReadout(sector) {
+  if (!sector) return '夢-00 · Yume Nexus Core (4 VP)';
+  const ownerName = sector.owner && STARFRONT_FACTIONS[sector.owner]
+    ? STARFRONT_FACTIONS[sector.owner].shortName
+    : 'Neutral';
+  return `${sector.code} · ${sector.name} · ${ownerName} (${sector.shield}/${sector.maxShield} SHD)`;
+}
+
+function renderStarfrontHolomap(sectors) {
+  const svg = document.getElementById('starfront-holomap');
+  const readoutEl = document.getElementById('starfront-sector-readout');
+  if (!svg) return;
+
+  const ns = 'http://www.w3.org/2000/svg';
+  svg.innerHTML = '';
+
+  // Subtle concentric guide rings
+  [24, 47].forEach((r) => {
+    const ring = document.createElementNS(ns, 'circle');
+    ring.setAttribute('cx', '60');
+    ring.setAttribute('cy', '60');
+    ring.setAttribute('r', String(r));
+    ring.setAttribute('fill', 'none');
+    ring.setAttribute('stroke', 'rgba(0, 229, 255, 0.12)');
+    ring.setAttribute('stroke-width', '0.6');
+    ring.setAttribute('stroke-dasharray', r === 47 ? '2 3' : '1.5 2.5');
+    svg.appendChild(ring);
+  });
+
+  // Warp lanes
+  for (const [aId, bId] of STARFRONT_LANES) {
+    const a = sectors[aId];
+    const b = sectors[bId];
+    if (!a || !b) continue;
+    const sameOwner = a.owner && a.owner === b.owner;
+    const laneColor = sameOwner && STARFRONT_FACTIONS[a.owner]
+      ? STARFRONT_FACTIONS[a.owner].color
+      : 'rgba(148, 163, 184, 0.25)';
+
+    const line = document.createElementNS(ns, 'line');
+    line.setAttribute('x1', String(a.x));
+    line.setAttribute('y1', String(a.y));
+    line.setAttribute('x2', String(b.x));
+    line.setAttribute('y2', String(b.y));
+    line.setAttribute('stroke', laneColor);
+    line.setAttribute('stroke-opacity', sameOwner ? '0.38' : '0.22');
+    line.setAttribute('stroke-width', sameOwner ? '0.75' : '0.5');
+    svg.appendChild(line);
+  }
+
+  // Sector nodes
+  Object.values(sectors).forEach((sector) => {
+    const faction = sector.owner ? STARFRONT_FACTIONS[sector.owner] : null;
+    const color = faction ? faction.color : '#8B9BB8';
+    const r = sector.isCore ? 5.2 : (sector.ring === 1 ? 3.5 : 2.7);
+
+    const g = document.createElementNS(ns, 'g');
+    g.setAttribute('class', 'holomap-node' + (_starfrontPinnedSectorId === sector.id ? ' is-active' : ''));
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('role', 'button');
+    g.setAttribute('aria-label', formatSectorReadout(sector));
+
+    const halo = document.createElementNS(ns, 'circle');
+    halo.setAttribute('cx', String(sector.x));
+    halo.setAttribute('cy', String(sector.y));
+    halo.setAttribute('r', String(r + 2.5));
+    halo.setAttribute('fill', color);
+    halo.setAttribute('fill-opacity', sector.isCore ? '0.22' : '0.16');
+    g.appendChild(halo);
+
+    const dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('cx', String(sector.x));
+    dot.setAttribute('cy', String(sector.y));
+    dot.setAttribute('r', String(r));
+    dot.setAttribute('fill', color);
+    dot.setAttribute('stroke', '#080A14');
+    dot.setAttribute('stroke-width', '0.9');
+    g.appendChild(dot);
+
+    if (sector.isCore) {
+      const inner = document.createElementNS(ns, 'circle');
+      inner.setAttribute('cx', String(sector.x));
+      inner.setAttribute('cy', String(sector.y));
+      inner.setAttribute('r', '1.8');
+      inner.setAttribute('fill', '#FFFFFF');
+      g.appendChild(inner);
+    }
+
+    const showInfo = () => {
+      if (readoutEl) readoutEl.textContent = formatSectorReadout(sector);
+    };
+
+    g.addEventListener('mouseenter', showInfo);
+    g.addEventListener('focus', showInfo);
+    g.addEventListener('click', () => {
+      _starfrontPinnedSectorId = _starfrontPinnedSectorId === sector.id ? null : sector.id;
+      svg.querySelectorAll('.holomap-node').forEach((n) => n.classList.remove('is-active'));
+      if (_starfrontPinnedSectorId === sector.id) {
+        g.classList.add('is-active');
+        showInfo();
+      } else if (readoutEl) {
+        readoutEl.textContent = formatSectorReadout(sectors.S00);
+      }
+    });
+    g.addEventListener('mouseleave', () => {
+      if (!readoutEl) return;
+      const pinned = _starfrontPinnedSectorId ? sectors[_starfrontPinnedSectorId] : sectors.S00;
+      readoutEl.textContent = formatSectorReadout(pinned);
+    });
+
+    svg.appendChild(g);
+  });
+
+  if (readoutEl) {
+    const initial = _starfrontPinnedSectorId ? sectors[_starfrontPinnedSectorId] : sectors.S00;
+    readoutEl.textContent = formatSectorReadout(initial);
+  }
+}
+
+function renderStarfrontCard(sim) {
+  const pilotsEl   = document.getElementById('starfront-pilots-count');
+  const clashesEl  = document.getElementById('starfront-clashes-meta');
+  const factionsEl = document.getElementById('starfront-factions');
+  const domBarEl   = document.getElementById('starfront-dominion-bar');
+  const dispatchEl = document.getElementById('starfront-dispatch');
+
+  if (pilotsEl) {
+    pilotsEl.textContent = sim.totalPilots ? String(sim.totalPilots) : 'Live';
+  }
+  if (clashesEl) {
+    clashesEl.textContent = sim.totalClashes ? `${sim.totalClashes} Clashes` : '19 Sectors';
+  }
+
+  renderStarfrontHolomap(sim.sectors);
+
+  const maxVp = Math.max(1, ...sim.standings.map((f) => f.vp));
+  if (factionsEl) {
+    factionsEl.innerHTML = sim.standings.map((fac, idx) => {
+      const pct = Math.max(8, Math.round((fac.vp / maxVp) * 100));
+      const styleVars = `--sf-color:${fac.color};--sf-glow:${fac.glow};--sf-tint:${fac.tint};--sf-border:${fac.border}`;
+      return `
+        <div class="sf-faction-row" style="${styleVars}">
+          <div class="sf-faction-top">
+            <div class="sf-faction-name-wrap">
+              <span class="sf-faction-kanji">${fac.kanji}</span>
+              <span class="sf-faction-name">${escHtml(fac.shortName)}</span>
+              ${idx === 0 && fac.vp > 0 ? '<span class="sf-faction-crown" title="Leading Faction">♛</span>' : ''}
+            </div>
+            <div class="sf-faction-metrics">
+              <span class="sf-faction-vp">${fac.vp}</span>
+              <span class="sf-faction-sec">VP · ${fac.sectorsCount}s</span>
+            </div>
+          </div>
+          <div class="sf-faction-track">
+            <div class="sf-faction-fill" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  if (domBarEl) {
+    const totalSectors = Object.keys(sim.sectors).length || 19;
+    const neutralCount = Object.values(sim.sectors).filter((s) => !s.owner).length;
+    const segs = sim.standings.map((fac) => {
+      const pct = (fac.sectorsCount / totalSectors) * 100;
+      return pct > 0 ? `<div class="dominion-seg" style="width:${pct.toFixed(2)}%;background:${fac.color};box-shadow:0 0 6px ${fac.glow}" title="${escHtml(fac.name)}: ${fac.sectorsCount} sectors"></div>` : '';
+    }).join('');
+    const neutralSeg = neutralCount > 0
+      ? `<div class="dominion-seg" style="width:${((neutralCount / totalSectors) * 100).toFixed(2)}%;background:#475569" title="Neutral: ${neutralCount} sector"></div>`
+      : '';
+    domBarEl.innerHTML = segs + neutralSeg;
+  }
+
+  if (dispatchEl) {
+    const latest = sim.events && sim.events.length ? sim.events[sim.events.length - 1] : null;
+    if (latest) {
+      let badgeLabel = 'CLASH';
+      let badgeClass = 'dispatch-badge';
+      if (latest.type === 'capture') {
+        badgeLabel = 'CAPTURE';
+        badgeClass += ' dispatch-badge--capture';
+      } else if (latest.type === 'spar') {
+        badgeLabel = 'SPAR';
+        badgeClass += ' dispatch-badge--spar';
+      } else if (latest.type === 'orbital') {
+        badgeLabel = 'ORBITAL';
+      } else if (latest.type === 'draw') {
+        badgeLabel = 'DRAW';
+      }
+      const timeTxt = latest.endTime ? relativeTime(latest.endTime) : '';
+      dispatchEl.innerHTML = `
+        <span class="${badgeClass}">${badgeLabel}</span>
+        <span class="dispatch-text" title="${escHtml(latest.summary)}">${escHtml(latest.summary)}</span>
+        ${timeTxt ? `<span class="dispatch-time">${escHtml(timeTxt)}</span>` : ''}
+      `;
+    } else {
+      dispatchEl.innerHTML = `
+        <span class="dispatch-badge">ONLINE</span>
+        <span class="dispatch-text">Play intra-club games on Chess.com to claim sectors</span>
+      `;
+    }
+  }
+}
+
+async function fetchStarfrontSupabase(path, cacheKey, bypassCache = false) {
+  if (cacheKey && !bypassCache) {
+    const hit = cache.get(cacheKey);
+    if (hit !== null) return hit;
+  }
+
+  const res = await fetch(`${CONFIG.STARFRONT_SUPABASE_URL}/rest/v1/${path}`, {
+    headers: {
+      apikey: CONFIG.STARFRONT_SUPABASE_KEY,
+      Authorization: `Bearer ${CONFIG.STARFRONT_SUPABASE_KEY}`,
+      Accept: 'application/json',
+    },
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(`Starfront Supabase HTTP ${res.status}`);
+  const data = await res.json();
+  if (cacheKey) cache.set(cacheKey, data, CONFIG.TTL.STARFRONT);
+  return data;
+}
+
+async function loadStarfront(bypassCache = false) {
+  const card = document.getElementById('starfront-card');
+  if (!card) return;
+
+  try {
+    const [snapshots, overrideRows] = await Promise.all([
+      fetchStarfrontSupabase(
+        `war_snapshots?select=payload,synced_at&club_slug=eq.${encodeURIComponent(CONFIG.CLUB_ID)}&limit=1`,
+        'starfront:snapshot',
+        bypassCache
+      ),
+      fetchStarfrontSupabase(
+        'faction_overrides?select=username,faction',
+        'starfront:overrides',
+        bypassCache
+      ),
+    ]);
+
+    const payload = Array.isArray(snapshots) && snapshots[0] ? snapshots[0].payload : null;
+    const overrides = {};
+    if (Array.isArray(overrideRows)) {
+      for (const row of overrideRows) {
+        if (row && row.username && row.faction) {
+          overrides[String(row.username).toLowerCase()] = row.faction;
+        }
+      }
+    }
+
+    const sim = simulateStarfrontWar(payload, overrides);
+    renderStarfrontCard(sim);
+  } catch (err) {
+    console.warn('[Elegance] Starfront live sync unavailable, rendering orbital standby:', err.message);
+    renderStarfrontCard(simulateStarfrontWar(null, {}));
+  }
+}
+
+function initStarfrontWidget() {
+  const rulesBtn    = document.getElementById('starfront-rules-btn');
+  const rulesBtnTxt = document.getElementById('starfront-rules-btn-text');
+  const rulesDrawer = document.getElementById('starfront-rules-drawer');
+
+  // Render initial orbital holomap immediately before async sync resolves
+  renderStarfrontHolomap(createInitialStarfrontSectors());
+
+  if (rulesBtn && rulesDrawer) {
+    rulesBtn.addEventListener('click', () => {
+      const willOpen = rulesDrawer.hasAttribute('hidden');
+      if (willOpen) {
+        rulesDrawer.removeAttribute('hidden');
+      } else {
+        rulesDrawer.setAttribute('hidden', '');
+      }
+      rulesBtn.classList.toggle('is-open', willOpen);
+      rulesBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (rulesBtnTxt) rulesBtnTxt.textContent = willOpen ? 'Close' : 'Briefing';
+    });
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -1737,12 +2346,15 @@ async function triggerManualRefresh() {
     localStorage.removeItem('elegance:club:members'); 
     localStorage.removeItem('elegance:club:profile');
     localStorage.removeItem('elegance:club:matches');
+    localStorage.removeItem('elegance:starfront:snapshot');
+    localStorage.removeItem('elegance:starfront:overrides');
   } catch {}
   
   await Promise.allSettled([
     loadHeader(true),
     loadMemberCounter(true, true),
     loadActivePulse(true),
+    loadStarfront(true),
     loadJoiners(true, true),
     loadEliteRoster(true),
     loadHallOfFame(true),
@@ -2043,6 +2655,9 @@ async function init() {
   // Discord Sanctuary Widget
   initDiscordWidget();
 
+  // Starfront Territory War Widget
+  initStarfrontWidget();
+
   try {
     await loadHeader(true);
   } catch (e) {
@@ -2052,6 +2667,7 @@ async function init() {
   await Promise.allSettled([
     loadMemberCounter(false, true),
     loadActivePulse(false),
+    loadStarfront(false),
     loadJoiners(false, true),
     loadPlayerOfMonth(),
     loadGameOfWeek(),
@@ -2076,6 +2692,7 @@ async function init() {
   setInterval(async () => {
     try { await loadHeader(true); } catch (e) {}
     await Promise.allSettled([
+      loadStarfront(false),
       loadEliteRoster(true),
       loadHallOfFame(true),
       loadMatches(true),

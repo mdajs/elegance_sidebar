@@ -48,6 +48,14 @@
           </svg>
           Discord <span aria-hidden="true">→</span>
         </a>
+        <a class="club-link club-link--starfront" href="https://starfront-cqwe.vercel.app/" target="_blank" rel="noopener noreferrer" title="Launch 夢 • Yume // STARFRONT Territory War">
+          <svg class="starfront-header-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.75" fill="currentColor" stroke="none"/>
+            <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-28 12 12)"/>
+            <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(28 12 12)" opacity="0.55"/>
+          </svg>
+          Starfront <span aria-hidden="true">→</span>
+        </a>
       </div>
     </header>
 
@@ -200,6 +208,125 @@
       </div>
     </section>
 
+    <!-- ══════════════════════════════ STARFRONT TERRITORY WAR ══ -->
+    <section class="sidebar-section" id="section-starfront">
+      <div class="section-header">
+        <span class="section-kanji">星</span>
+        <h2 class="section-title">Starfront</h2>
+        <div class="section-divider-line"></div>
+        <span class="section-tag">Territory War</span>
+      </div>
+
+      <div class="starfront-card" id="starfront-card" role="region" aria-label="夢 • Yume Starfront Sci-Fi Territory War">
+        <!-- Ambient orbital ring watermark & nebula glow -->
+        <div class="starfront-watermark" aria-hidden="true">
+          <svg viewBox="0 0 120 120" width="126" height="126" fill="none" stroke="currentColor" stroke-width="1">
+            <circle cx="60" cy="60" r="52" stroke-dasharray="3 5" opacity="0.55"/>
+            <circle cx="60" cy="60" r="36" opacity="0.45"/>
+            <circle cx="60" cy="60" r="18" stroke-dasharray="2 3" opacity="0.6"/>
+            <ellipse cx="60" cy="60" rx="55" ry="18" transform="rotate(-24 60 60)" opacity="0.35"/>
+            <circle cx="60" cy="60" r="3.5" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div class="starfront-glow" aria-hidden="true"></div>
+        <div class="starfront-glow-violet" aria-hidden="true"></div>
+
+        <!-- Hero Row -->
+        <div class="starfront-hero-row">
+          <div class="starfront-identity">
+            <div class="starfront-emblem" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="26" height="26" fill="none">
+                <circle cx="18" cy="18" r="14" stroke="rgba(0,229,255,0.28)" stroke-width="1" stroke-dasharray="2.5 2.5"/>
+                <ellipse cx="18" cy="18" rx="15" ry="5.8" transform="rotate(-28 18 18)" stroke="#00E5FF" stroke-width="1.35"/>
+                <ellipse cx="18" cy="18" rx="15" ry="5.8" transform="rotate(28 18 18)" stroke="#B86BFF" stroke-width="1.15" opacity="0.8"/>
+                <circle cx="18" cy="18" r="3.4" fill="#FFFFFF"/>
+                <circle cx="18" cy="18" r="6" fill="rgba(0,229,255,0.18)"/>
+              </svg>
+              <span class="starfront-emblem-dot"></span>
+            </div>
+            <div class="starfront-titles">
+              <h3 class="starfront-name">夢 ㆍ <i>Starfront</i></h3>
+              <p class="starfront-sub"><span class="starfront-kanji-sub">星域大戦</span> War Theater</p>
+            </div>
+          </div>
+
+          <div class="starfront-live-pill" id="starfront-live-pill" title="Live synchronized territory war">
+            <span class="starfront-live-dot"></span>
+            <span class="starfront-live-val" id="starfront-pilots-count">--</span>
+            <span class="starfront-live-txt">Pilots</span>
+          </div>
+        </div>
+
+        <!-- Orbital Holomap + 3-Faction Standings -->
+        <div class="starfront-theater">
+          <div class="starfront-holomap-wrap" title="Hover or tap any sector node to inspect">
+            <svg class="starfront-holomap" id="starfront-holomap" viewBox="0 0 120 120" role="img" aria-label="19-sector Starfront orbital territory map"></svg>
+          </div>
+
+          <div class="starfront-factions" id="starfront-factions" aria-live="polite">
+            <div class="starfront-faction-skeleton skeleton"></div>
+            <div class="starfront-faction-skeleton skeleton"></div>
+            <div class="starfront-faction-skeleton skeleton"></div>
+          </div>
+        </div>
+
+        <!-- Galactic Dominion Bar + Sector Telemetry Readout -->
+        <div class="starfront-dominion-wrap">
+          <div class="starfront-dominion-bar" id="starfront-dominion-bar" aria-hidden="true"></div>
+          <div class="starfront-telemetry-row">
+            <span class="starfront-sector-readout" id="starfront-sector-readout">夢-00 · Yume Nexus Core (4 VP)</span>
+            <span class="starfront-clashes-meta" id="starfront-clashes-meta">-- Clashes</span>
+          </div>
+        </div>
+
+        <!-- Latest Frontline Dispatch -->
+        <div class="starfront-dispatch" id="starfront-dispatch" aria-live="polite">
+          <span class="dispatch-badge dispatch-badge--live">SYNC</span>
+          <span class="dispatch-text">Awaiting orbital telemetry…</span>
+        </div>
+
+        <!-- Collapsible Rules Briefing -->
+        <div class="starfront-rules-drawer" id="starfront-rules-drawer" hidden>
+          <div class="starfront-rules-inner">
+            <div class="starfront-rule-row">
+              <span class="rule-key">Rapid / Daily Win</span>
+              <span class="rule-val rule-val--cyan">2 Shield DMG</span>
+            </div>
+            <div class="starfront-rule-row">
+              <span class="rule-key">Blitz / Bullet Win</span>
+              <span class="rule-val rule-val--crimson">1 Shield DMG</span>
+            </div>
+            <div class="starfront-rule-row">
+              <span class="rule-key">+100 Elo Upset / Spar</span>
+              <span class="rule-val rule-val--violet">+1 Crit · +1 Repair</span>
+            </div>
+            <div class="starfront-rule-row">
+              <span class="rule-key">Club Match Win</span>
+              <span class="rule-val">2-DMG Orbital Strike</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Row -->
+        <div class="starfront-action-row">
+          <a class="starfront-launch-btn" href="https://starfront-cqwe.vercel.app/" target="_blank" rel="noopener noreferrer">
+            <svg class="starfront-btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/>
+              <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-28 12 12)"/>
+              <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(28 12 12)" opacity="0.6"/>
+            </svg>
+            <span>Enter Starfront</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </a>
+
+          <button type="button" class="starfront-rules-btn" id="starfront-rules-btn" aria-expanded="false" aria-controls="starfront-rules-drawer" title="Toggle tactical war rules">
+            <span class="rules-btn-glyph" aria-hidden="true">◈</span>
+            <span id="starfront-rules-btn-text">Briefing</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- ══════════════════════════════ OUR NEWEST DREAMS ══ -->
     <section class="sidebar-section" id="section-joiners">
       <div class="section-header">
@@ -344,6 +471,6 @@
 
   <!-- chess.js: PGN/FEN parser (standalone, no jQuery) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-  <script src="script.js?v=lofi_v3"></script>
+  <script src="script.js?v=starfront_v1"></script>
 </body>
 </html>

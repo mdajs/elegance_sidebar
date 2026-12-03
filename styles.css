@@ -334,7 +334,7 @@ body {
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-top: 14px;
   flex-wrap: wrap;
 }
@@ -344,19 +344,19 @@ body {
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   margin-top: 0;
-  padding: 7px 14px;
+  padding: 6px 10px;
   border-radius: var(--r-xs);
   background: rgba(230, 57, 70, 0.08);
   border: 1px solid rgba(230, 57, 70, 0.35);
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   font-style: italic;
   color: #FFFFFF;
   text-decoration: none;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   transition: all var(--t-fast);
 }
 
@@ -385,6 +385,28 @@ body {
 
 .club-link--discord:hover .discord-header-svg {
   transform: rotate(-8deg) scale(1.15);
+}
+
+.club-link--starfront {
+  background: rgba(0, 229, 255, 0.09);
+  border-color: rgba(0, 229, 255, 0.36);
+}
+
+.club-link--starfront:hover, .club-link--starfront:focus {
+  background: linear-gradient(135deg, #00B4D8 0%, #7B2CBF 100%);
+  border-color: rgba(0, 229, 255, 0.85);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.48);
+}
+
+.starfront-header-svg {
+  flex-shrink: 0;
+  color: var(--kanji-color);
+  transition: transform var(--t-base) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.club-link--starfront:hover .starfront-header-svg {
+  color: #FFFFFF;
+  transform: rotate(32deg) scale(1.14);
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1064,6 +1086,609 @@ body {
   border-color: #23A55A;
   color: #23A55A;
   box-shadow: 0 0 12px rgba(35, 165, 90, 0.35);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   STARFRONT — CELESTIAL TERRITORY WAR WIDGET
+═══════════════════════════════════════════════════════════════════ */
+.starfront-card {
+  position: relative;
+  background: linear-gradient(155deg, rgba(17, 19, 38, 0.96) 0%, rgba(10, 11, 22, 0.99) 58%, rgba(25, 16, 40, 0.96) 100%);
+  border: 1px solid rgba(0, 229, 255, 0.24);
+  border-radius: var(--r-lg);
+  padding: 18px 17px 16px;
+  overflow: hidden;
+  box-shadow:
+    0 6px 26px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 24px rgba(0, 229, 255, 0.04);
+  transition: border-color var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+/* Hairline luminous rim across top edge */
+.starfront-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(0, 229, 255, 0.65) 35%, rgba(184, 107, 255, 0.65) 68%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.starfront-card:hover {
+  border-color: rgba(0, 229, 255, 0.5);
+  box-shadow:
+    0 10px 34px rgba(0, 0, 0, 0.6),
+    0 0 26px rgba(0, 229, 255, 0.16),
+    inset 0 0 26px rgba(184, 107, 255, 0.07);
+  transform: translateY(-2px);
+}
+
+.starfront-watermark {
+  position: absolute;
+  right: -24px;
+  bottom: -26px;
+  color: rgba(0, 229, 255, 0.065);
+  pointer-events: none;
+  user-select: none;
+  transition: transform 0.7s var(--ease), color var(--t-base) var(--ease);
+}
+
+.starfront-card:hover .starfront-watermark {
+  transform: rotate(14deg) scale(1.06);
+  color: rgba(0, 229, 255, 0.11);
+}
+
+.starfront-glow {
+  position: absolute;
+  top: -50px;
+  right: -40px;
+  width: 150px;
+  height: 150px;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.16) 0%, transparent 70%);
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.starfront-glow-violet {
+  position: absolute;
+  bottom: -55px;
+  left: -45px;
+  width: 145px;
+  height: 145px;
+  background: radial-gradient(circle, rgba(184, 107, 255, 0.15) 0%, transparent 70%);
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+/* Hero Row */
+.starfront-hero-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.starfront-identity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.starfront-emblem {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(14, 22, 42, 0.95), rgba(28, 18, 46, 0.95));
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(0, 229, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.starfront-card:hover .starfront-emblem {
+  border-color: rgba(0, 229, 255, 0.72);
+  transform: scale(1.04);
+}
+
+.starfront-emblem-dot {
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #00E5FF;
+  border: 2px solid #0C0E1B;
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.8);
+}
+
+.starfront-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.starfront-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #FFFFFF;
+  letter-spacing: -0.01em;
+  text-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.starfront-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ivory-dim);
+  white-space: nowrap;
+}
+
+.starfront-kanji-sub {
+  font-family: 'Yu Gothic', 'Hiragino Sans', 'Meiryo', system-ui, sans-serif;
+  color: var(--kanji-color);
+  font-weight: 700;
+  font-size: 10.5px;
+  text-shadow: 0 0 8px var(--kanji-glow);
+  letter-spacing: 0.04em;
+}
+
+.starfront-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.34);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #FFFFFF;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+.starfront-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #00E5FF;
+  box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.32);
+  animation: pulse-glow-cyan 2.2s infinite;
+}
+
+@keyframes pulse-glow-cyan {
+  0%   { box-shadow: 0 0 0 0px rgba(0, 229, 255, 0.42); }
+  50%  { box-shadow: 0 0 0 4px rgba(0, 229, 255, 0.18); }
+  100% { box-shadow: 0 0 0 0px rgba(0, 229, 255, 0.42); }
+}
+
+.starfront-live-val {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #FFFFFF;
+}
+
+.starfront-live-txt {
+  color: var(--ivory-dim);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Theater Grid: Mini Holomap + Faction Standings */
+.starfront-theater {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 11px;
+  align-items: center;
+  padding: 10px;
+  border-radius: var(--r-md);
+  background: rgba(6, 8, 18, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 14px rgba(0, 0, 0, 0.45);
+  margin-bottom: 11px;
+}
+
+.starfront-holomap-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(0, 229, 255, 0.07) 0%, rgba(184, 107, 255, 0.04) 55%, rgba(5, 7, 15, 0.9) 100%);
+  border: 1px solid rgba(0, 229, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.starfront-holomap {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.holomap-node {
+  cursor: pointer;
+  transition: transform 0.18s var(--ease), opacity 0.18s var(--ease);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.holomap-node:hover,
+.holomap-node.is-active {
+  transform: scale(1.45);
+}
+
+/* 3 Faction Rows */
+.starfront-factions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.starfront-faction-skeleton {
+  height: 26px;
+  border-radius: 6px;
+}
+
+.sf-faction-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sf-faction-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 10.5px;
+}
+
+.sf-faction-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.sf-faction-kanji {
+  font-family: 'Yu Gothic', 'Hiragino Sans', 'Meiryo', system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--sf-tint, rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--sf-border, rgba(255, 255, 255, 0.2));
+  color: var(--sf-color, #FFFFFF);
+}
+
+.sf-faction-name {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 10.5px;
+  color: var(--ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sf-faction-crown {
+  font-size: 9px;
+  color: #E7C873;
+  text-shadow: 0 0 8px rgba(231, 200, 115, 0.55);
+  flex-shrink: 0;
+}
+
+.sf-faction-metrics {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sf-faction-vp {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-style: italic;
+  color: #FFFFFF;
+}
+
+.sf-faction-sec {
+  font-size: 9px;
+  color: var(--ivory-dim);
+}
+
+.sf-faction-track {
+  height: 3.5px;
+  width: 100%;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.sf-faction-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--sf-color, #00E5FF);
+  box-shadow: 0 0 8px var(--sf-glow, rgba(0, 229, 255, 0.45));
+  transition: width 0.9s var(--ease);
+}
+
+/* Galactic Dominion Bar + Sector Telemetry Readout */
+.starfront-dominion-wrap {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 10px;
+}
+
+.starfront-dominion-bar {
+  display: flex;
+  height: 4px;
+  width: 100%;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  gap: 1.5px;
+  margin-bottom: 6px;
+}
+
+.dominion-seg {
+  height: 100%;
+  transition: width 0.8s var(--ease);
+}
+
+.starfront-telemetry-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--ivory-dim);
+}
+
+.starfront-sector-readout {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #C7D4EC;
+  letter-spacing: 0.01em;
+}
+
+.starfront-clashes-meta {
+  font-size: 9.5px;
+  color: var(--ivory-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Latest Frontline Dispatch */
+.starfront-dispatch {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+.dispatch-badge {
+  font-family: var(--font-body);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  background: rgba(0, 229, 255, 0.14);
+  color: #00E5FF;
+  border: 1px solid rgba(0, 229, 255, 0.34);
+}
+
+.dispatch-badge--capture {
+  background: rgba(255, 46, 99, 0.16);
+  color: #FF5C8A;
+  border-color: rgba(255, 46, 99, 0.38);
+}
+
+.dispatch-badge--spar {
+  background: rgba(184, 107, 255, 0.16);
+  color: #D19EFF;
+  border-color: rgba(184, 107, 255, 0.38);
+}
+
+.dispatch-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 10.5px;
+  color: var(--ivory-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dispatch-text strong {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.dispatch-time {
+  font-size: 9.5px;
+  color: var(--ivory-faint);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Collapsible Rules Briefing Drawer */
+.starfront-rules-drawer {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 12px;
+  border-radius: var(--r-sm);
+  background: rgba(7, 9, 20, 0.78);
+  border: 1px solid rgba(0, 229, 255, 0.18);
+  overflow: hidden;
+  animation: fadeSlideUp 0.22s var(--ease) both;
+}
+
+.starfront-rules-drawer[hidden] {
+  display: none;
+}
+
+.starfront-rules-inner {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.starfront-rule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+}
+
+.rule-key {
+  color: var(--ivory-dim);
+}
+
+.rule-val {
+  font-weight: 600;
+  color: var(--ivory);
+  font-variant-numeric: tabular-nums;
+}
+
+.rule-val--cyan    { color: #00F0FF; }
+.rule-val--crimson { color: #FF5C8A; }
+.rule-val--violet  { color: #C98BFF; }
+
+/* Action Row */
+.starfront-action-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.starfront-launch-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: var(--r-sm);
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.22) 0%, rgba(157, 78, 221, 0.28) 100%);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #FFFFFF;
+  text-decoration: none;
+  letter-spacing: 0.03em;
+  box-shadow: 0 3px 16px rgba(0, 229, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: all var(--t-fast) var(--ease);
+}
+
+.starfront-launch-btn:hover {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.36) 0%, rgba(184, 107, 255, 0.42) 100%);
+  border-color: rgba(0, 229, 255, 0.82);
+  box-shadow: 0 5px 22px rgba(0, 229, 255, 0.34);
+  transform: translateY(-1px);
+}
+
+.starfront-btn-icon {
+  color: #00E5FF;
+  transition: transform var(--t-base) var(--ease);
+}
+
+.starfront-launch-btn:hover .starfront-btn-icon {
+  transform: rotate(30deg);
+}
+
+.starfront-launch-btn .btn-arrow {
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.starfront-launch-btn:hover .btn-arrow {
+  transform: translateX(3px);
+}
+
+.starfront-rules-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ivory);
+  cursor: pointer;
+  transition: all var(--t-fast) var(--ease);
+  user-select: none;
+}
+
+.starfront-rules-btn:hover,
+.starfront-rules-btn.is-open {
+  background: rgba(0, 229, 255, 0.12);
+  border-color: rgba(0, 229, 255, 0.48);
+  color: #FFFFFF;
+}
+
+.rules-btn-glyph {
+  color: var(--kanji-color);
+  font-size: 11px;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
